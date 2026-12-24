@@ -1,0 +1,37 @@
+name: example-add-endpoint
+description: Scaffold an authenticated API endpoint with validation, error handling and a test.
+version: "1.0.0"
+
+variables:
+  - name: route_path
+    description: Route path relative to the API root
+    example: admin/stats/top-users
+  - name: method
+    description: HTTP method
+    example: GET
+  - name: description
+    description: What the endpoint returns, in plain English
+    example: Top 10 users by activity in the last 30 days
+
+steps:
+  - name: Read an existing endpoint as the pattern
+    type: deterministic
+    action: read_file
+    file_path: <path/to/an/existing/endpoint>   # set this per project
+    store_as: pattern
+  - name: Create the endpoint
+    type: agent
+    action: create_file
+    file_path: <api-root>/{{route_path}}         # set this per project
+    prompt: |
+      Create a {{method}} endpoint at {{route_path}} that {{description}}.
+      Follow this existing endpoint exactly (auth check, validation, error shape):
+      {{context.pattern}}
+  - name: Add a test
+    type: agent
+    action: create_file
+    file_path: <tests-root>/{{route_path}}.test  # set this per project
+    prompt: Write unit tests for the {{route_path}} endpoint covering auth failure, validation failure and success.
+  - name: Gate
+    type: deterministic
+    action: gate

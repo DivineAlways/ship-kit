@@ -1,0 +1,32 @@
+# Blueprint schema, v1
+# A blueprint is a reusable recipe for a repeat task: deterministic steps + agent steps, then the gate.
+# Every .yaml in this folder except _schema.yaml is a blueprint. Run one through your relay/agent runner,
+# or just hand it to Claude: "run blueprint add-api-route with route_path=..."
+#
+# name: string          unique id (matches filename)
+# description: string   what it does
+# version: string       semver
+#
+# variables:            inputs the caller provides, referenced as {{name}}
+#   - name: string
+#     description: string
+#     example: string
+#     type: string | number | boolean   (default string)
+#     required: boolean                 (default true)
+#
+# steps:                ordered
+#   - name: string
+#     type: deterministic | agent
+#     # deterministic:
+#     action: read_file | run | gate
+#     file_path: string            (read_file; supports {{vars}})
+#     cmd: string                  (run)
+#     store_as: string             (optional; saves output as {{context.<key>}})
+#     # agent:
+#     action: create_file | edit_file
+#     file_path: string
+#     prompt: string               (supports {{vars}} and {{context.<key>}})
+#
+# After the steps, the runner MUST run `python scripts/gate.py`.
+#   pass → commit to agent/blueprint-<name>-<ts>, push, open a PR
+#   fail → discard changes, report which check failed

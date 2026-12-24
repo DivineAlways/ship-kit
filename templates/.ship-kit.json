@@ -1,0 +1,17 @@
+{
+  "file_size": {
+    "limit": 500,
+    "tolerance": 20,
+    "scan_dirs": ["src", "app", "lib", "components"],
+    "extensions": [".py", ".ts", ".tsx", ".js", ".jsx", ".go", ".rs", ".java", ".kt", ".rb", ".php", ".cs"],
+    "excluded_dirs": ["node_modules", ".next", "dist", "build", "coverage", "venv", ".venv", "__pycache__",
+                      "vendor", "target", "tests", "__tests__", "migrations", "public"],
+    "exempt": []
+  },
+  "gate": [
+    {"name": "Typecheck", "cmd": ""},
+    {"name": "Lint", "cmd": ""},
+    {"name": "Tests", "cmd": ""},
+    {"name": "File size", "cmd": "python scripts/check_file_size.py"}
+  ]
+}

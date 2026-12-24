@@ -1,0 +1,9 @@
+{
+  "id": "example-dark-mode-button",
+  "description": "Real bug from this repo: the submit button is invisible in dark mode.",
+  "base_ref": "abc1234",
+  "prompt": "The submit button on the checkout page is invisible in dark mode. Find the cause and fix it. Add a regression test.",
+  "check": "npm test -- checkout-button",
+  "timeout_sec": 900,
+  "enabled": false
+}
