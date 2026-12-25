@@ -30,7 +30,26 @@ DEFAULT_AGENT_CMD = [
 ]
 
 
+def _find_git() -> str:
+    """git may not be on PATH (common on Windows), so also try the standard install locations."""
+    found = shutil.which("git")
+    if found:
+        return found
+    for cand in (r"C:\Program Files\Git\cmd\git.exe", r"C:\Program Files (x86)\Git\cmd\git.exe",
+                 str(Path.home() / "AppData/Local/Programs/Git/cmd/git.exe")):
+        if Path(cand).exists():
+            return cand
+    sys.exit("git not found: install Git or add it to PATH")
+
+
+GIT = _find_git()
+
+
 def run(cmd, cwd, timeout=None, shell=False):
+    if not shell and cmd and cmd[0] == "git":
+        cmd = [GIT, *cmd[1:]]
+    elif not shell and cmd and shutil.which(cmd[0]):
+        cmd = [shutil.which(cmd[0]), *cmd[1:]]  # resolves claude.cmd etc. on Windows
     return subprocess.run(cmd, cwd=cwd, timeout=timeout, shell=shell,
                           capture_output=True, text=True, encoding="utf-8", errors="replace")
 
