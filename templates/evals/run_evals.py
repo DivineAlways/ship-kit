@@ -92,8 +92,12 @@ def remove_worktree(root: Path, path: Path) -> None:
 
 
 def run_check(task: dict, wt: Path) -> tuple[bool, str]:
+    # {evals} = this evals/ folder (current checkout), so hidden checks in evals/checks/ can run against an
+    # old base_ref that doesn't contain them. The agent's worktree never sees them.
+    cmd = task["check"].replace("{evals}", str(EVALS_DIR))
+    cwd = wt / task.get("check_cwd", ".")
     try:
-        out = run(task["check"], cwd=wt, timeout=task.get("check_timeout_sec", 600), shell=True)
+        out = run(cmd, cwd=cwd, timeout=task.get("check_timeout_sec", 600), shell=True)
     except subprocess.TimeoutExpired:
         return False, "check timed out"
     tail = (out.stdout + out.stderr).strip().splitlines()[-15:]

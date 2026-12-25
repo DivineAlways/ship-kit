@@ -20,10 +20,16 @@ Results are printed and saved to `evals/results/<timestamp>.json`.
   "base_ref": "<commit before the fix>",
   "prompt": "what you'd tell the agent, as a user would phrase it",
   "check": "command that fails before the fix and passes after",
+  "check_cwd": "optional folder (relative to the repo) to run the check in",
   "timeout_sec": 900,
   "enabled": true
 }
 ```
+
+**Hidden checks.** The test that proves a fix usually didn't exist at `base_ref`. Put it in `evals/checks/<id>.py`
+and call it as `python "{evals}/checks/<id>.py"`: `{evals}` becomes this folder in your current checkout, so the
+check runs against the agent's worktree without the agent seeing it. Write checks against behavior (inputs →
+outputs), not against the exact names the real fix used, unless the prompt names them.
 
 **Make sure `check` fails at `base_ref`.** Otherwise the task measures nothing. Run
 `python evals/run_evals.py --validate` to confirm that every enabled check fails before the agent runs.
