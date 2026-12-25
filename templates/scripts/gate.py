@@ -41,8 +41,14 @@ def main() -> int:
         if failed and not args.keep_going:
             rows.append((name, "skipped", cmd))
             continue
+        cwd = ROOT / c.get("cwd", ".")
+        if not cwd.is_dir():
+            rows.append((name, "FAIL (no folder)", cmd))
+            failed = True
+            failures.append((name, cmd, [f"folder '{c.get('cwd')}' does not exist (not committed?)"]))
+            continue
         t = time.time()
-        p = subprocess.run(cmd, shell=True, cwd=ROOT / c.get("cwd", "."), capture_output=True, text=True,
+        p = subprocess.run(cmd, shell=True, cwd=cwd, capture_output=True, text=True,
                            encoding="utf-8", errors="replace")
         ok = p.returncode == 0
         rows.append((name, f"{'PASS' if ok else 'FAIL'} ({time.time() - t:.0f}s)", cmd))
